@@ -1,0 +1,73 @@
+# CatPaw AI Proxy 配置文件
+# 本代理实现 OpenAI/Anthropic API 格式 ↔ CatPaw IDE 原生协议的双向翻译
+
+[server]
+# 代理服务监听地址
+host = "0.0.0.0"
+# 代理服务监听端口
+port = 34892
+# 是否启用 CORS
+cors = true
+
+[upstream]
+# 上游 LLM API 基础 URL（CatPaw 后端模型服务）
+# CatPaw IDE 通过 getIdekitUrl() 获取此地址
+# 请替换为实际的 CatPaw 后端地址
+base_url = "https://api-ai.jd.com"
+# 聊天补全端点路径（OpenAI 格式）
+chat_completions_path = "/api/saas/openai/v1/chat/completions"
+# 模型列表端点路径
+models_path = "/api/saas/models/v1/modelList"
+# 请求超时（秒）
+timeout = 1800
+# 最大重试次数
+max_retries = 3
+# 连接池大小
+connection_pool_size = 20
+
+[upstream.headers]
+# 上游 API 所需的自定义请求头
+# CatPaw 后端需要的认证信息
+# "ptKey" = "your-pt-key"
+# "userId" = "your-user-id"
+# "source-type" = "joycoder-ide"
+# "Content-Type" = "application/json; charset=UTF-8"
+
+[upstream.body_extra]
+# 注入到每个上游请求 body 中的额外字段
+# CatPaw 后端需要这些元数据字段
+# "tenant" = "JOYCODE"
+# "client" = "CatPaw"
+# "clientVersion" = "1.0.0"
+# "language" = "UNKNOWN"
+
+[tool_api]
+# CatPaw ToolApiServer 地址（IDE 本地工具执行服务）
+# 默认端口 3003，可通过环境变量 CATPAW_TOOL_API_PORT 修改
+base_url = "http://127.0.0.1:3003"
+# 是否启用本地工具执行桥接
+enabled = false
+# 工具执行超时（秒）
+timeout = 120
+
+[models]
+# 默认模型（当请求中未指定模型或模型不匹配时使用）
+default_model = "JoyAI-Code"
+# 已知模型列表
+known_models = [
+    "JoyAI-Code",
+    "Claude-Opus-4.7",
+    "MiniMax-M2.7",
+    "Kimi-K2.6",
+    "Kimi-K2.5",
+    "GLM-5.1",
+    "GLM-5",
+    "GLM-4.7",
+    "Doubao-Seed-2.0-pro",
+]
+
+[logging]
+# 日志级别: trace, debug, info, warn, error
+level = "info"
+# 是否输出 JSON 格式日志
+json = false
